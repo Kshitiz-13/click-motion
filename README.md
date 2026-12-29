@@ -1,6 +1,7 @@
 # Click motion
 
-Twenty small click effects for buttons and links, built on `motion/mini`.
+Click animations for buttons and links, built on `motion/mini`: twenty effects that work
+on anything, and a set of icon animations made for [Tabler Icons](https://tabler.io/icons) (MIT).
 
 ```bash
 npm install
@@ -15,6 +16,15 @@ Mount `<ClickFx />` once near the root, then name an effect on any control:
 ```tsx
 <button data-fx="sparkle">Say hello</button>
 <button data-fx="ring" data-fx-color="tomato">Notify me</button>
+```
+
+Icon animations move the parts of one specific Tabler icon, so pair the name with its icon.
+Names can be combined:
+
+```tsx
+import { IconBell } from "@tabler/icons-react";
+
+<button data-fx="bell ring"><IconBell size={18} /> Notify me</button>
 ```
 
 Play one from code when it should wait for a result:
@@ -35,4 +45,5 @@ if (sent) play("confetti", button);
 ## Add an effect
 
 Write a function in `src/fx/effects.ts` and add it to `effects`. Its key is the `data-fx` name.
+Icon animations live in `src/fx/icons.ts`; add an entry with the paths to move.
 Show it in the demo by adding a row to `src/demo/catalog.tsx`.

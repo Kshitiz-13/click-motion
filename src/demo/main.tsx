@@ -2,9 +2,9 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
-import { play, settings } from "../fx";
+import { play, settings, type FxName } from "../fx";
 import { ClickFx } from "../fx/react";
-import { groups, type Item } from "./catalog";
+import { groups, iconGroups, type IconItem, type Item } from "./catalog";
 import "./demo.css";
 
 function Row({ item }: { item: Item }) {
@@ -13,9 +13,9 @@ function Row({ item }: { item: Item }) {
     <li className="cell">
       <div className="stage">
         <button type="button" className={`btn ${item.kind ?? "plain"}`} data-fx={item.fx}>
-          {Icon && item.fx !== "launch" && <Icon size={15} aria-hidden />}
+          {Icon && item.fx !== "launch" && <Icon size={18} stroke={1.75} aria-hidden />}
           {item.label}
-          {Icon && item.fx === "launch" && <Icon size={15} aria-hidden />}
+          {Icon && item.fx === "launch" && <Icon size={18} stroke={1.75} aria-hidden />}
         </button>
       </div>
       <h3>{item.name}</h3>
@@ -25,7 +25,22 @@ function Row({ item }: { item: Item }) {
   );
 }
 
+function IconCell({ item: { fx, icon: Icon, label } }: { item: IconItem }) {
+  return (
+    <li className="cell small">
+      <div className="stage">
+        <button type="button" className="btn plain" data-fx={fx}>
+          <Icon size={18} stroke={1.75} aria-hidden />
+          {label}
+        </button>
+      </div>
+      <code>data-fx="{fx}"</code>
+    </li>
+  );
+}
+
 function App() {
+  const [view, setView] = useState<"icons" | "effects">("icons");
   const [slow, setSlow] = useState(false);
   const [playing, setPlaying] = useState(false);
 
@@ -33,7 +48,7 @@ function App() {
     setPlaying(true);
     for (const el of document.querySelectorAll<HTMLElement>(".cell [data-fx]")) {
       el.scrollIntoView({ block: "nearest" });
-      play(el.dataset.fx as Item["fx"], el);
+      play(el.dataset.fx as FxName, el);
       await new Promise((r) => setTimeout(r, 550 / settings.speed));
     }
     setPlaying(false);
@@ -45,7 +60,11 @@ function App() {
       <header>
         <div>
           <h1>Click motion</h1>
-          <p>Twenty small click effects for the portfolio. Click a button to see its effect.</p>
+          <p>
+            {view === "icons"
+              ? "Icon buttons where the icon does its own job when you click it."
+              : "Effects for any button or link, with or without an icon."}
+          </p>
         </div>
         <div className="tools">
           <button type="button" className="btn plain" onClick={playAll} disabled={playing}>
@@ -74,7 +93,25 @@ function App() {
           </button>
         </div>
       </header>
-      {groups.map((group) => (
+      <nav aria-label="Collection">
+        <button type="button" className="btn plain" aria-pressed={view === "icons"} disabled={playing} onClick={() => setView("icons")}>
+          Icon buttons
+        </button>
+        <button type="button" className="btn plain" aria-pressed={view === "effects"} disabled={playing} onClick={() => setView("effects")}>
+          Click effects
+        </button>
+      </nav>
+      {view === "icons" && iconGroups.map((group) => (
+        <section key={group.title}>
+          <h2>{group.title}</h2>
+          <ul className="dense">
+            {group.items.map((item) => (
+              <IconCell key={item.fx} item={item} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {view === "effects" && groups.map((group) => (
         <section key={group.title}>
           <h2>{group.title}</h2>
           <p>{group.note}</p>

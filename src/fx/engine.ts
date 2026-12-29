@@ -13,9 +13,9 @@ export interface FxContext {
   ink: string;
 }
 
-type Keyframes = Record<string, (string | number)[]>;
+export type Keyframes = Record<string, (string | number)[]>;
 type Ease = "linear" | "easeOut" | "easeIn" | "easeInOut" | [number, number, number, number];
-interface Timing {
+export interface Timing {
   duration: number;
   delay?: number;
   ease?: Ease | Ease[];
@@ -87,7 +87,7 @@ export function move(node: HTMLElement | SVGElement, keyframes: Keyframes, t: Ti
     () => {
       if (running.get(node) !== a) return;
       running.delete(node);
-      for (const key of Object.keys(keyframes)) node.style.removeProperty(key);
+      for (const key of Object.keys(keyframes)) node.style[key as "transform"] = "";
     },
     () => {},
   );
