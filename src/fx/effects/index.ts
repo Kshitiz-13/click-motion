@@ -7,9 +7,26 @@ export { tint } from "./control";
 
 /** Effects that work on any control. Each key is a data-fx name. */
 export const effects = {
-  sparkle, spokes, confetti, dust, ring, hearts, "plus-one": plusOne, glyphs, pixels,
-  ripple, trace, glint, orbit, jelly, shake, tilt, underline,
-  check, launch, spin,
+  sparkle,
+  spokes,
+  confetti,
+  dust,
+  ring,
+  hearts,
+  "plus-one": plusOne,
+  glyphs,
+  pixels,
+  ripple,
+  trace,
+  glint,
+  orbit,
+  jelly,
+  shake,
+  tilt,
+  underline,
+  check,
+  launch,
+  spin,
 } satisfies Record<string, Effect>;
 
 export type EffectName = keyof typeof effects;

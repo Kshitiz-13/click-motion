@@ -1,6 +1,6 @@
 import { findIcon, type Effect } from "../context";
 import { move, prefersReducedMotion, run, seconds } from "../engine";
-import { spawn } from "../overlay";
+import { part, spawn } from "../overlay";
 
 /* Effects on the control's icon, whichever icon it is. */
 
@@ -20,41 +20,54 @@ export const check: Effect = ({ el, rect }) => {
   restoreIcon.get(icon)?.();
 
   // The tick sits inside the control, so it stays put if the page scrolls.
+  const inlinePosition = el.style.position;
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
   const at = icon.getBoundingClientRect();
-  const tick = spawn({
-    left: `${at.left - rect.left - el.clientLeft}px`,
-    top: `${at.top - rect.top - el.clientTop}px`,
-    width: `${at.width}px`,
-    height: `${at.height}px`,
-    pointerEvents: "none",
-  }, TICK, el);
+  const tick = spawn(
+    {
+      left: `${at.left - rect.left - el.clientLeft}px`,
+      top: `${at.top - rect.top - el.clientTop}px`,
+      width: `${at.width}px`,
+      height: `${at.height}px`,
+      pointerEvents: "none",
+    },
+    TICK,
+    el,
+  );
   tick.setAttribute("aria-hidden", "true");
   icon.style.opacity = "0";
 
   const still = prefersReducedMotion();
-  if (!still) run(tick.querySelector("path")!, { strokeDasharray: ["0 1", "1 1"] }, { duration: "fast" });
+  if (!still) run(part(tick, "path"), { strokeDasharray: ["0 1", "1 1"] }, { duration: "fast" });
 
   const restore = () => {
     clearTimeout(timer);
     restoreIcon.delete(icon);
     tick.remove();
+    el.style.position = inlinePosition;
     icon.style.opacity = "";
   };
-  const timer = window.setTimeout(() => {
-    restore();
-    move(icon, { opacity: [0, 1], ...(!still && { transform: ["scale(0.6)", "scale(1)"] }) }, { duration: "fast" });
-  }, seconds(TICK_VISIBLE_FOR) * 1000);
+  const timer = window.setTimeout(
+    () => {
+      restore();
+      move(icon, { opacity: [0, 1], ...(!still && { transform: ["scale(0.6)", "scale(1)"] }) }, { duration: "fast" });
+    },
+    seconds(TICK_VISIBLE_FOR) * 1000,
+  );
   restoreIcon.set(icon, restore);
 };
 
 export const launch: Effect = ({ el }) => {
   const icon = findIcon(el);
   if (!icon) return;
-  move(icon, {
-    transform: ["translate(0px,0px)", "translate(9px,-9px)", "translate(-9px,9px)", "translate(0px,0px)"],
-    opacity: [1, 0, 0, 1],
-  }, { duration: "slow", times: [0, 0.4, 0.41, 1], ease: ["smoothOut", "linear", "smoothOut"] });
+  move(
+    icon,
+    {
+      transform: ["translate(0px,0px)", "translate(9px,-9px)", "translate(-9px,9px)", "translate(0px,0px)"],
+      opacity: [1, 0, 0, 1],
+    },
+    { duration: "slow", times: [0, 0.4, 0.41, 1], ease: ["smoothOut", "linear", "smoothOut"] },
+  );
 };
 
 export const spin: Effect = ({ el }) => {

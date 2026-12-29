@@ -1,11 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { effectGroups } from "../src/demo/effect-catalog";
-import { iconGroups } from "../src/demo/icon-catalog";
-import { fxNames, iconFxNames } from "../src/fx";
-import { iconParts } from "../src/fx/icons/catalog";
-import type { Part } from "../src/fx/icons/parts";
+import { effectGroups } from "../../src/demo/effect-catalog";
+import { iconGroups } from "../../src/demo/icon-catalog";
+import { fxNames, iconFxNames } from "../../src/fx";
+import { iconParts } from "../../src/fx/icons/catalog";
 
 const items = iconGroups.flatMap((group) => group.items);
 
@@ -17,9 +16,16 @@ describe("demo", () => {
 });
 
 describe.each(items)("$fx", ({ fx, icon }) => {
-  const parts: Part[] = iconParts[fx];
-  const pathCount = renderToStaticMarkup(createElement(icon)).split("<path").length - 1;
+  const parts = iconParts[fx];
+  const paths = [...renderToStaticMarkup(createElement(icon)).matchAll(/<path d="([^"]+)"/g)].map(([, d]) => d);
+  const pathCount = paths.length;
   const moved = parts.flatMap(({ on }) => (on === "all" ? Array.from({ length: pathCount }, (_, i) => i) : on));
+
+  // Animations address paths by position. If this fails after a Tabler update,
+  // look at the icon in the demo before accepting the new snapshot.
+  it("was made for the paths this icon still has", () => {
+    expect(paths).toMatchSnapshot();
+  });
 
   it("moves paths its icon has, each in one part", () => {
     expect(Math.max(...moved)).toBeLessThan(pathCount);

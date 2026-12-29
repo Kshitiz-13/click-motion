@@ -26,14 +26,14 @@ export function run(node: Element, keyframes: Keyframes, { duration, ease = "smo
   return animate(node, keyframes, {
     duration: seconds(DURATION[duration]),
     delay: seconds(delay * STAGGER),
-    ease: steps.map((name) => EASE[name]) as never, // Motion types reject readonly curves.
+    ease: steps.map((name) => EASE[name]),
     ...(times && { times }),
   });
 }
 
 /** Animate a throwaway node, then remove it, or the wrapper it sits in. */
 export function runOnce(node: Element, keyframes: Keyframes, timing: Timing, wrapper = node) {
-  run(node, keyframes, timing).finished.then(() => wrapper.remove());
+  void run(node, keyframes, timing).finished.then(() => wrapper.remove());
 }
 
 type Styled = HTMLElement | SVGElement;
@@ -63,7 +63,7 @@ export function move(node: Styled, keyframes: Keyframes, timing: Timing) {
 
   const current = run(node, keyframes, previous ? { ...timing, delay: 0 } : timing);
   moving.set(node, current);
-  current.finished.then(() => {
+  void current.finished.then(() => {
     if (moving.get(node) !== current) return;
     moving.delete(node);
     // Hand the styles back to the stylesheet, so :active and :hover keep working.

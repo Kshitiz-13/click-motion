@@ -48,7 +48,7 @@ export function App() {
           <p>{views[view].intro}</p>
         </div>
         <div className="tools">
-          <button type="button" className="btn plain" onClick={playAll} disabled={isPlaying}>
+          <button type="button" className="btn plain" onClick={() => void playAll()} disabled={isPlaying}>
             Play all
           </button>
           <button type="button" className="btn plain" aria-pressed={isSlow} onClick={toggleSpeed}>
@@ -80,7 +80,9 @@ export function App() {
           <section key={title}>
             <h2>{title}</h2>
             <ul className="dense">
-              {items.map((item) => <IconCell key={item.fx} item={item} />)}
+              {items.map((item) => (
+                <IconCell key={item.fx} item={item} />
+              ))}
             </ul>
           </section>
         ))}
@@ -91,7 +93,9 @@ export function App() {
             <h2>{title}</h2>
             <p>{note}</p>
             <ul>
-              {items.map((item) => <EffectCell key={item.fx} item={item} />)}
+              {items.map((item) => (
+                <EffectCell key={item.fx} item={item} />
+              ))}
             </ul>
           </section>
         ))}

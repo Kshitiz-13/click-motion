@@ -1,6 +1,5 @@
 import { move } from "../engine";
 import { iconParts } from "./catalog";
-import type { Part } from "./parts";
 
 export type IconFxName = keyof typeof iconParts;
 
@@ -11,8 +10,7 @@ export function playIcon(name: IconFxName, svg: SVGElement) {
   const paths = [...svg.querySelectorAll("path")];
   svg.style.overflow = "visible"; // Parts may travel past the 24 x 24 box.
 
-  const parts: Part[] = iconParts[name];
-  for (const { on, keyframes, timing, origin, stagger } of parts) {
+  for (const { on, keyframes, timing, origin, stagger } of iconParts[name]) {
     const targets = on === "all" ? paths : on.map((i) => paths[i]).filter(Boolean);
     targets.forEach((path, i) => {
       path.style.transformBox = "view-box";

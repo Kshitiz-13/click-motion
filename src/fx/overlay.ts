@@ -1,7 +1,7 @@
 /** Particles kept alive at once. Clicks beyond this play nothing. */
 const MAX_NODES = 160;
 
-type Style = Partial<CSSStyleDeclaration>;
+export type Style = Partial<Record<Extract<keyof CSSStyleDeclaration, string>, string>>;
 let overlay: HTMLElement | null = null;
 
 /** One fixed layer above the page, so effects never move the layout or catch a click. */
@@ -35,6 +35,13 @@ export function spawn(style: Style, markup = "", parent: Element = getOverlay())
   node.innerHTML = markup;
   parent.append(node);
   return node;
+}
+
+/** Find a node inside markup that we wrote ourselves, so a miss is a bug. */
+export function part(node: Element, selector: string) {
+  const found = node.querySelector(selector);
+  if (!found) throw new Error(`No "${selector}" in the markup`);
+  return found;
 }
 
 /** Inline style for a box in the overlay, given in viewport pixels. */

@@ -1,7 +1,7 @@
 import type { Effect, FxContext } from "../context";
 import { run, runOnce } from "../engine";
 import { between, pick, polar, repeat, spread } from "../math";
-import { spawn } from "../overlay";
+import { spawn, type Style } from "../overlay";
 import { POP_FROM, type DurationName } from "../tokens";
 
 /* Effects that leave the exact point of the click. */
@@ -13,7 +13,7 @@ const MONO = "var(--font-mono, ui-monospace, monospace)";
 const SANS = "var(--font-sans, system-ui, sans-serif)";
 
 /** A node at the click, in the accent colour. */
-const piece = ({ x, y, color }: FxContext, style: Partial<CSSStyleDeclaration>, markup?: string) =>
+const piece = ({ x, y, color }: FxContext, style: Style, markup?: string) =>
   spawn({ left: `${x}px`, top: `${y}px`, color, ...style }, markup);
 
 const square = (size: number) => ({ width: `${size}px`, height: `${size}px` });
@@ -29,14 +29,18 @@ export const sparkle: Effect = (c) =>
   spread(6).forEach((angle, i) => {
     const [x, y] = polar(angle, between(20, 38));
     const node = piece(c, square(between(7, 15)), STAR);
-    runOnce(node, {
-      transform: [
-        at(x * 0.3, y * 0.3, `scale(${POP_FROM}) rotate(-45deg)`),
-        at(x, y, "scale(1) rotate(0deg)"),
-        at(x * 1.15, y * 1.15, `scale(${POP_FROM}) rotate(45deg)`),
-      ],
-      opacity: [0, 1, 0],
-    }, { duration: "gesture", delay: i * 0.5, times: [0, 0.4, 1], ease: ["smoothOut", "swing"] });
+    runOnce(
+      node,
+      {
+        transform: [
+          at(x * 0.3, y * 0.3, `scale(${POP_FROM}) rotate(-45deg)`),
+          at(x, y, "scale(1) rotate(0deg)"),
+          at(x * 1.15, y * 1.15, `scale(${POP_FROM}) rotate(45deg)`),
+        ],
+        opacity: [0, 1, 0],
+      },
+      { duration: "gesture", delay: i * 0.5, times: [0, 0.4, 1], ease: ["smoothOut", "swing"] },
+    );
   });
 
 export const spokes: Effect = (c) =>
@@ -44,8 +48,11 @@ export const spokes: Effect = (c) =>
     const node = piece(c, { width: "10px", height: "2px", borderRadius: "1px", background: "currentColor" });
     const pose = (radius: number, length: number) =>
       `translate(-50%,-50%) rotate(${i * 45}deg) translateX(${radius}px) scaleX(${length})`;
-    runOnce(node, { transform: [pose(8, POP_FROM), pose(18, 1), pose(28, POP_FROM)], opacity: [0, 1, 0] },
-      { duration: "slow", times: [0, 0.4, 1] });
+    runOnce(
+      node,
+      { transform: [pose(8, POP_FROM), pose(18, 1), pose(28, POP_FROM)], opacity: [0, 1, 0] },
+      { duration: "slow", times: [0, 0.4, 1] },
+    );
   });
 
 export const confetti: Effect = (c) => {
@@ -86,7 +93,11 @@ export const ring: Effect = (c) =>
     const delay = i * 2;
     run(node, { transform: [at(0, 0, `scale(${POP_FROM})`), at(0, 0, "scale(1)")] }, { duration: "verySlow", delay });
     // The second ring stays hidden until its turn.
-    runOnce(node, { opacity: [0, 0.8, 0.8, 0] }, { duration: "verySlow", delay, times: [0, 0.1, 0.45, 1], ease: "linear" });
+    runOnce(
+      node,
+      { opacity: [0, 0.8, 0.8, 0] },
+      { duration: "verySlow", delay, times: [0, 0.1, 0.45, 1], ease: "linear" },
+    );
   });
 
 export const hearts: Effect = (c) =>
@@ -95,22 +106,30 @@ export const hearts: Effect = (c) =>
     const rise = between(34, 58);
     const sway = pick([-5, 5]);
     const node = piece(c, { ...square(between(9, 15)), color: "oklch(0.65 0.2 15)" }, HEART);
-    runOnce(node, {
-      transform: [
-        at(x * 0.3, 0, `scale(${POP_FROM})`),
-        at(x + sway, -rise * 0.6, `scale(1) rotate(${sway * 2}deg)`),
-        at(x - sway, -rise, `scale(0.8) rotate(${-sway * 2}deg)`),
-      ],
-      opacity: [0, 1, 0],
-    }, { duration: "flight", delay: i, times: [0, 0.4, 1], ease: ["smoothOut", "swing"] });
+    runOnce(
+      node,
+      {
+        transform: [
+          at(x * 0.3, 0, `scale(${POP_FROM})`),
+          at(x + sway, -rise * 0.6, `scale(1) rotate(${sway * 2}deg)`),
+          at(x - sway, -rise, `scale(0.8) rotate(${-sway * 2}deg)`),
+        ],
+        opacity: [0, 1, 0],
+      },
+      { duration: "flight", delay: i, times: [0, 0.4, 1], ease: ["smoothOut", "swing"] },
+    );
   });
 
 export const plusOne: Effect = (c) => {
   const node = piece(c, { font: `600 14px/1 ${SANS}` }, "+1");
-  runOnce(node, {
-    transform: [at(0, -8, "scale(0.6)"), at(0, -26, "scale(1)"), at(0, -40, "scale(1)")],
-    opacity: [0, 1, 0],
-  }, { duration: "gesture", times: [0, 0.4, 1], ease: ["smoothOut", "swing"] });
+  runOnce(
+    node,
+    {
+      transform: [at(0, -8, "scale(0.6)"), at(0, -26, "scale(1)"), at(0, -40, "scale(1)")],
+      opacity: [0, 1, 0],
+    },
+    { duration: "gesture", times: [0, 0.4, 1], ease: ["smoothOut", "swing"] },
+  );
 };
 
 export const glyphs: Effect = (c) => {
@@ -118,9 +137,13 @@ export const glyphs: Effect = (c) => {
   spread(symbols.length).forEach((angle, i) => {
     const node = piece(c, { font: `500 12px/1 ${MONO}`, whiteSpace: "nowrap" });
     node.textContent = symbols[i];
-    run(node, {
-      transform: [at(0, 0, "scale(0.5)"), at(...polar(angle, between(26, 44)), `rotate(${between(-25, 25)}deg)`)],
-    }, { duration: "gesture" });
+    run(
+      node,
+      {
+        transform: [at(0, 0, "scale(0.5)"), at(...polar(angle, between(26, 44)), `rotate(${between(-25, 25)}deg)`)],
+      },
+      { duration: "gesture" },
+    );
     fadeOut(node, "gesture");
   });
 };
@@ -133,7 +156,10 @@ export const pixels: Effect = (c) => {
     const y = snap(between(-26, 26));
     const node = piece(c, { ...square(pick([3, 4, 5])), background: "currentColor" });
     // Further out starts later, so the burst opens like a wave.
-    runOnce(node, { transform: [at(x * 0.5, y * 0.5), at(x, y), at(x, y)], opacity: [0, 1, 0] },
-      { duration: "slow", delay: Math.hypot(x, y) / 10, times: [0, 0.3, 1] });
+    runOnce(
+      node,
+      { transform: [at(x * 0.5, y * 0.5), at(x, y), at(x, y)], opacity: [0, 1, 0] },
+      { duration: "slow", delay: Math.hypot(x, y) / 10, times: [0, 0.3, 1] },
+    );
   });
 };

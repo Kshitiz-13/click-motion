@@ -36,13 +36,28 @@ export const pose = (on: Target, transform: string[], duration: DurationName, op
   part(on, { transform }, duration, options);
 
 export const turn = (on: Target, degrees: number[], duration: DurationName, options?: Options) =>
-  pose(on, degrees.map((d) => `rotate(${d}deg)`), duration, options);
+  pose(
+    on,
+    degrees.map((d) => `rotate(${d}deg)`),
+    duration,
+    options,
+  );
 
 export const shift = (on: Target, path: Pair[], duration: DurationName, options?: Options) =>
-  pose(on, path.map(([x, y]) => `translate(${x}px,${y}px)`), duration, options);
+  pose(
+    on,
+    path.map(([x, y]) => `translate(${x}px,${y}px)`),
+    duration,
+    options,
+  );
 
 export const scale = (on: Target, sizes: (number | Pair)[], duration: DurationName, options?: Options) =>
-  pose(on, sizes.map((size) => `scale(${size})`), duration, options);
+  pose(
+    on,
+    sizes.map((size) => `scale(${[size].flat().join()})`),
+    duration,
+    options,
+  );
 
 export const fade = (on: Target, opacity: number[], duration: DurationName, options?: Options) =>
   part(on, { opacity }, duration, { ease: "linear", ...options });
@@ -53,10 +68,15 @@ export const draw = (on: Target, duration: DurationName, options?: Options) =>
 
 /** Appear with a small overshoot, turning into place from `from` degrees. */
 export const pop = (on: Target, duration: DurationName, { from = 0, ...options }: Options & { from?: number } = {}) =>
-  part(on, {
-    transform: [`scale(${POP_FROM}) rotate(${from}deg)`, "scale(1.25) rotate(0deg)", "scale(1) rotate(0deg)"],
-    opacity: [0, 1, 1],
-  }, duration, options);
+  part(
+    on,
+    {
+      transform: [`scale(${POP_FROM}) rotate(${from}deg)`, "scale(1.25) rotate(0deg)", "scale(1) rotate(0deg)"],
+      opacity: [0, 1, 1],
+    },
+    duration,
+    options,
+  );
 
 /** Fade in while sliding into place from an offset. */
 export const enter = (on: Target, [x, y]: Pair, duration: DurationName, options?: Options) =>
@@ -64,7 +84,12 @@ export const enter = (on: Target, [x, y]: Pair, duration: DurationName, options?
 
 /** Leave in one direction and come back from the other. */
 export const passThrough = (on: Target, [x, y]: Pair, duration: DurationName) =>
-  part(on, {
-    transform: ["translate(0px,0px)", `translate(${x}px,${y}px)`, `translate(${-x}px,${-y}px)`, "translate(0px,0px)"],
-    opacity: [1, 0, 0, 1],
-  }, duration, { times: [0, 0.4, 0.41, 1], ease: ["smoothOut", "linear", "smoothOut"] });
+  part(
+    on,
+    {
+      transform: ["translate(0px,0px)", `translate(${x}px,${y}px)`, `translate(${-x}px,${-y}px)`, "translate(0px,0px)"],
+      opacity: [1, 0, 0, 1],
+    },
+    duration,
+    { times: [0, 0.4, 0.41, 1], ease: ["smoothOut", "linear", "smoothOut"] },
+  );

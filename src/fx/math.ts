@@ -2,7 +2,8 @@ export const between = (min: number, max: number) => min + Math.random() * (max 
 
 export const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
-export const repeat = <T>(count: number, make: (index: number) => T) => Array.from({ length: count }, (_, i) => make(i));
+export const repeat = <T>(count: number, make: (index: number) => T) =>
+  Array.from({ length: count }, (_, i) => make(i));
 
 export const polar = (angle: number, radius: number) => [Math.cos(angle) * radius, Math.sin(angle) * radius] as const;
 

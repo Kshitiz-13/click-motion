@@ -24,7 +24,9 @@ Names can be combined:
 ```tsx
 import { IconBell } from "@tabler/icons-react";
 
-<button data-fx="bell ring"><IconBell size={18} /> Notify me</button>
+<button data-fx="bell ring">
+  <IconBell size={18} /> Notify me
+</button>;
 ```
 
 Play one from code when it should wait for a result:
@@ -57,5 +59,21 @@ play(["bell", "ring"], button);
 - **For one Tabler icon:** add an entry to `src/fx/icons/catalog.ts`, listing the paths to move.
 
 The key is the `data-fx` name. Show it in the demo with a row in `src/demo/effect-catalog.ts` or
-`src/demo/icon-catalog.ts`, then run `npm test`. The tests check that every icon animation points
-at paths its icon really has.
+`src/demo/icon-catalog.ts`, then run `npm run check`.
+
+## Checks
+
+```bash
+npm run check         # everything below
+npm run lint          # ESLint and Prettier
+npm test              # icon animations against the paths of their icons
+npm run test:browser  # behaviour in Chromium, Firefox and WebKit
+```
+
+The browser tests need `npx playwright install` once. `@tabler/icons-react` is pinned to an exact
+version, because icon animations address paths by position. A snapshot of those paths fails if an
+update changes them.
+
+## Licence
+
+MIT. Tabler Icons are MIT too, and belong to their authors.
