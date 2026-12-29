@@ -32,6 +32,7 @@ Play one from code when it should wait for a result:
 ```ts
 import { play } from "./fx";
 if (sent) play("confetti", button);
+play(["bell", "ring"], button);
 ```
 
 ## Behaviour
@@ -42,8 +43,19 @@ if (sent) play("confetti", button);
 - A keyboard press plays the effect from the centre of the control. Disabled controls stay still.
 - With reduced motion on, every effect becomes a short tint. Check still shows its tick.
 
+- Clicked again part-way, a swing carries on from its current pose and a full turn finishes.
+
+## Timing
+
+`src/fx/tokens.ts` is the only place with durations and curves. Effects name a token, such as
+`"fast"` or `"smoothOut"`, and TypeScript rejects a raw number. Delays are counted in steps of
+`STAGGER`.
+
 ## Add an effect
 
-Write a function in `src/fx/effects.ts` and add it to `effects`. Its key is the `data-fx` name.
-Icon animations live in `src/fx/icons.ts`; add an entry with the paths to move.
-Show it in the demo by adding a row to `src/demo/catalog.tsx`.
+- **For any control:** write a function in `src/fx/effects/` and add it to `effects/index.ts`.
+- **For one Tabler icon:** add an entry to `src/fx/icons/catalog.ts`, listing the paths to move.
+
+The key is the `data-fx` name. Show it in the demo with a row in `src/demo/effect-catalog.ts` or
+`src/demo/icon-catalog.ts`, then run `npm test`. The tests check that every icon animation points
+at paths its icon really has.
